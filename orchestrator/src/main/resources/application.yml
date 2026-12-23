@@ -1,0 +1,72 @@
+spring:
+  port: 8080
+  config:
+    import: file:.env[.properties]
+  application:
+    name: pulseRelay
+
+
+### DB ###
+  datasource:
+    url: ${JDBC_URL}
+    username: ${JDBC_USER}
+    password: ${JDBC_PASS}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+
+### RabbitMQ ###
+  rabbitmq:
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          initial-interval: 2000ms
+          max-attempts: 3
+          multiplier: 2.0
+
+### Redis ###
+  data:
+    redis:
+      url: ${REDIS_URL}
+      ssl:
+        enabled: true
+      timeout: 5000
+
+### Email ###
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${EMAIL_USER}
+    password: ${EMAIL_PASS}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+### JWT ###
+jwt:
+  secret:
+    key: ${JWT_SECRET_KEY}
+  expiration-milliseconds: 3600000 # 1 hour
+
+### Secure Random ###
+algorithm:
+  secret: ${SECURE_ALGO}
+app:
+  frontend-url: ${APP_FRONTEND_URL}
+
+### Redis ###
+redis:
+  expiration-minutes: 60

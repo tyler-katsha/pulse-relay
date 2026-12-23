@@ -1,0 +1,44 @@
+package com.tylers.pulseRelay.controller;
+
+import com.tylers.pulseRelay.dto.EventLogResponse;
+import com.tylers.pulseRelay.exception.ResourceNotFoundException;
+import com.tylers.pulseRelay.models.User;
+import com.tylers.pulseRelay.service.EventService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/dlq")
+@RequiredArgsConstructor
+public class DlqController {
+
+    private final EventService eventService;
+
+    @GetMapping
+    public ResponseEntity<List<EventLogResponse>> getFailedEvents(@AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(
+                eventService.getFailedEvents(user.getPublicId())
+                        .stream()
+                        .map(EventLogResponse::from)
+                        .toList()
+        );
+    }
+
+    @PostMapping("/{eventId}/replay")
+    public ResponseEntity<Void> replayEvent(@AuthenticationPrincipal User user, @PathVariable UUID eventId) throws ResourceNotFoundException {
+        eventService.replayEvent(user.getPublicId(), eventId);
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/replay-all")
+    public ResponseEntity<Map<String,Integer>> replayAll(@AuthenticationPrincipal User user) {
+        int count = eventService.replayAllEvent(user.getPublicId());
+        return ResponseEntity.accepted().body(Map.of("replayed", count));
+    }
+}

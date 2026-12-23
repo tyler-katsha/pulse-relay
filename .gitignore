@@ -1,0 +1,59 @@
+### Environment Variables (matches root & all subfolders) ###
+.env
+.env.*
+!.env.example
+
+### Editors & OS ###
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.sw?
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+### Web (React / Vite) ###
+web/node_modules/
+web/dist/
+web/dist-ssr/
+web/logs/
+web/*.log
+web/npm-debug.log*
+web/yarn-debug.log*
+web/yarn-error.log*
+web/pnpm-debug.log*
+web/lerna-debug.log*
+web/*.local
+
+### Orchestrator (Java / Spring Boot / Maven) ###
+orchestrator/HELP.md
+orchestrator/target/
+!orchestrator/src/main/**/target/
+!orchestrator/src/test/**/target/
+orchestrator/.mvn/wrapper/maven-wrapper.jar
+orchestrator/build/
+!orchestrator/src/main/**/build/
+!orchestrator/src/test/**/build/
+orchestrator/.apt_generated
+orchestrator/.classpath
+orchestrator/.factorypath
+orchestrator/.project
+orchestrator/.settings
+orchestrator/.springBeans
+orchestrator/.sts4-cache
+
+### Delivery Engine (Go) ###
+delivery-engine/*.exe
+delivery-engine/bin/
+delivery-engine/tmp/
+
+### Anomaly Detector (Python) ###
+anomaly-detector/__pycache__/
+anomaly-detector/*.py[cod]
+anomaly-detector/.venv/
+anomaly-detector/venv/
