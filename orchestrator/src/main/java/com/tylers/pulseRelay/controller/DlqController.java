@@ -1,6 +1,7 @@
 package com.tylers.pulseRelay.controller;
 
 import com.tylers.pulseRelay.dto.EventLogResponse;
+import com.tylers.pulseRelay.dto.UserPrincipal;
 import com.tylers.pulseRelay.exception.ResourceNotFoundException;
 import com.tylers.pulseRelay.models.User;
 import com.tylers.pulseRelay.service.EventService;
@@ -21,7 +22,7 @@ public class DlqController {
     private final EventService eventService;
 
     @GetMapping
-    public ResponseEntity<List<EventLogResponse>> getFailedEvents(@AuthenticationPrincipal User user) {
+    public ResponseEntity<List<EventLogResponse>> getFailedEvents(@AuthenticationPrincipal UserPrincipal user) {
         return ResponseEntity.ok(
                 eventService.getFailedEvents(user.getPublicId())
                         .stream()
@@ -31,13 +32,13 @@ public class DlqController {
     }
 
     @PostMapping("/{eventId}/replay")
-    public ResponseEntity<Void> replayEvent(@AuthenticationPrincipal User user, @PathVariable UUID eventId) throws ResourceNotFoundException {
+    public ResponseEntity<Void> replayEvent(@AuthenticationPrincipal UserPrincipal user, @PathVariable UUID eventId) throws ResourceNotFoundException {
         eventService.replayEvent(user.getPublicId(), eventId);
         return ResponseEntity.accepted().build();
     }
 
     @PostMapping("/replay-all")
-    public ResponseEntity<Map<String,Integer>> replayAll(@AuthenticationPrincipal User user) {
+    public ResponseEntity<Map<String,Integer>> replayAll(@AuthenticationPrincipal UserPrincipal user) {
         int count = eventService.replayAllEvent(user.getPublicId());
         return ResponseEntity.accepted().body(Map.of("replayed", count));
     }

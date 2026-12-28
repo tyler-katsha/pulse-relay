@@ -5,12 +5,12 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
-      - RABBITMQ_DEFAULT_USER:${BROKER_USER}
-      - RABBITMQ_DEFAULT_PASS:${BROKER_PASS}
+      - RABBITMQ_DEFAULT_USER=${BROKER_USER}
+      - RABBITMQ_DEFAULT_PASS=${BROKER_PASS}
     env_file:
       - .env
     volumes:
       - broker_storage:/var/lib/rabbitmq
 
 volumes:
- broker_storage:
+ broker_storage: null

@@ -1,20 +1,17 @@
 package com.tylers.pulseRelay.service;
 
-import com.tylers.pulseRelay.dto.CreateEndpointRequest;
 import com.tylers.pulseRelay.dto.WebhookEndpointResponse;
 import com.tylers.pulseRelay.exception.ResourceNotFoundException;
 import com.tylers.pulseRelay.mapper.WebhookEndpointMapper;
 import com.tylers.pulseRelay.models.WebhookEndpoint;
 import com.tylers.pulseRelay.repository.WebhookEndpointRepository;
-import com.tylers.pulseRelay.utils.HmacUtil;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,8 +19,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class WebhookEndpointService {
 
-    @Value("${algorithm.secret}")
-    private String algorithm;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final WebhookEndpointRepository webhookEndpointRepository;
     private final WebhookEndpointMapper webhookEndpointMapper;
@@ -38,13 +34,12 @@ public class WebhookEndpointService {
     }
 
     @Transactional
-    public WebhookEndpointResponse createEndpoint(UUID tenantId, String targetUrl) throws NoSuchAlgorithmException {
-
+    public WebhookEndpointResponse createEndpoint(UUID tenantId, String targetUrl) {
         WebhookEndpoint endpoint = WebhookEndpoint.builder()
                 .publicId(UUID.randomUUID())
                 .tenantId(tenantId)
                 .targetUrl(targetUrl)
-                .signingSecret(HmacUtil.generateSignature(UUID.randomUUID().toString(), SecureRandom.getInstance(algorithm).toString()))
+                .signingSecret(generateSigningSecret())
                 .isActive(true)
                 .createdAt(Instant.now())
                 .build();
@@ -53,6 +48,7 @@ public class WebhookEndpointService {
         return webhookEndpointMapper.toDto(savedEndpoint);
     }
 
+    @Transactional
     public WebhookEndpointResponse setActive(UUID tenantId, UUID endpointPublicId, boolean isActive) throws ResourceNotFoundException {
         WebhookEndpoint endpoint = webhookEndpointRepository
                 .findByPublicIdAndTenantId(endpointPublicId, tenantId)
@@ -61,5 +57,11 @@ public class WebhookEndpointService {
         endpoint.setActive(isActive);
         WebhookEndpoint saved = webhookEndpointRepository.save(endpoint);
         return webhookEndpointMapper.toDto(saved);
+    }
+
+    private String generateSigningSecret() {
+        byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
+        return "whsec_" + HexFormat.of().formatHex(bytes);
     }
 }

@@ -6,7 +6,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -24,13 +23,10 @@ public class Incident {
     @Column(name = "id",nullable = false)
     private long id;
 
-    @UuidGenerator
     @Column(name = "incident_id",unique = true,nullable = false,updatable = false)
-
     private UUID incidentId;
 
-    @UuidGenerator
-    @Column(name = "endpoint_id",unique = true,nullable = false,updatable = false)
+    @Column(name = "endpoint_id",nullable = false,updatable = false)
     private UUID endpointId;
 
     @Column(name = "anomaly_type",nullable = false)
@@ -39,6 +35,13 @@ public class Incident {
     private String severity;
     @Column(name = "z_score",nullable = false)
     private double zScore;
+
+    @Column(name = "observed_value",nullable = false)
+    private double observedValue;
+
+    @Column(name = "baseline_mean",nullable = false)
+    private double baselineMean;
+
     @Column(name = "summary",nullable = false)
     private String summary;
 

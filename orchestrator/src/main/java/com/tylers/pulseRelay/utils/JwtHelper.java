@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Function;
 
 @Component
@@ -84,9 +85,9 @@ public class JwtHelper {
         final Claims claims = extractAllClaims(token);
         return claims.get("role", Role.class);
     }
-    public boolean extractIsDeleted(String token) {
+    public String extractPublicId(String token) {
         final Claims claims = extractAllClaims(token);
-        return claims.get("isDeleted",Boolean.class);
+        return claims.get("publicId",String.class);
     }
     private <T> T extractClaim(String token, Function<Claims,T> claimsResolver){
         final Claims claims = extractAllClaims(token);
@@ -113,5 +114,6 @@ public class JwtHelper {
     private boolean isTokenExpired(String token) {
         return extractExpiration(token).before(new Date());
     }
+
 
 }

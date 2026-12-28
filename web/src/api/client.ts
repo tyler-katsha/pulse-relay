@@ -12,7 +12,7 @@ import {authStorage} from "./authStorage";
 
 const SPRING_API = import.meta.env.VITE_SPRING_API_URL || 'http://localhost:8080';
 const GO_API = import.meta.env.VITE_GO_API_URL || 'http://localhost:8081';
-// Shared promise so concurrent 401s only trigger ONE token rotation
+
 let refreshInFlight: Promise<string> | null = null;
 
 async function performTokenRefresh(): Promise<string> {
@@ -24,7 +24,7 @@ async function performTokenRefresh(): Promise<string> {
     const res = await fetch(`${SPRING_API}/api/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(refreshToken),
+        body: JSON.stringify({ token: refreshToken }),
     });
 
     if (!res.ok) {
@@ -150,22 +150,23 @@ export const authApi = {
 
 // --- Go Delivery Engine & Control Endpoints ---
 export const relayApi = {
-    // Webhook Endpoints
-    getEndpoints: () => goRequest<WebhookEndpoint[]>('/api/endpoints'),
+    // Webhook Endpoints -> Spring Boot
+    getEndpoints: () => springRequest<WebhookEndpoint[]>('/api/endpoints'),
 
     createEndpoint: (body: CreateEndpointRequest) =>
-        goRequest<WebhookEndpoint>('/api/endpoints', {
+        springRequest<WebhookEndpoint>('/api/endpoints', {
             method: 'POST',
+            headers: { 'Idempotency-Key': crypto.randomUUID() },
             body: JSON.stringify(body),
         }),
 
     toggleEndpoint: (publicId: string, active: boolean) =>
-        goRequest<WebhookEndpoint>(`/api/endpoints/${publicId}`, {
-            method: 'PATCH',
+        springRequest<WebhookEndpoint>(`/api/endpoints/${publicId}`, {
+            method: 'PUT',
             body: JSON.stringify({ active }),
         }),
 
-    // Events & DLQ
+    // Event Ingestion -> Go Delivery Engine
     ingestEvent: (endpointId: string, eventType: string, payload: Record<string, unknown>) =>
         goRequest<{ event_id: string }>('/api/events', {
             method: 'POST',
@@ -177,21 +178,22 @@ export const relayApi = {
             }),
         }),
 
-    getDlqEvents: () => goRequest<EventLog[]>('/api/dlq'),
+    // DLQ Inspector & Replay -> Spring Boot
+    getDlqEvents: () => springRequest<EventLog[]>('/api/dlq'),
 
     replayEvent: (eventId: string) =>
-        goRequest<void>(`/api/dlq/${eventId}/replay`, { method: 'POST' }),
+        springRequest<void>(`/api/dlq/${eventId}/replay`, { method: 'POST' }),
 
     replayAllDlq: () =>
-        goRequest<{ replayed: number }>('/api/dlq/replay-all', { method: 'POST' }),
+        springRequest<{ replayed: number }>('/api/dlq/replay-all', { method: 'POST' }),
 
-    // Incidents (persisted from Python anomaly-detector)
-    getIncidents: () => goRequest<IncidentAlertMessage[]>('/api/incidents'),
+    // Incidents -> Spring Boot
+    getIncidents: () => springRequest<IncidentAlertMessage[]>('/api/incidents'),
 
     resolveIncident: (incidentId: string) =>
-        goRequest<void>(`/api/incidents/${incidentId}/resolve`, { method: 'POST' }),
+        springRequest<void>(`/api/incidents/${incidentId}/resolve`, { method: 'POST' }),
 
-    // Chaos Simulator controls
+    // Chaos Simulator Controls -> Go Delivery Engine
     updateChaos: (errorRate: number, latencyMs: number) =>
         goRequest<void>('/api/chaos/config', {
             method: 'POST',

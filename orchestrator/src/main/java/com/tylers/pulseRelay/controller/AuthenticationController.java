@@ -20,7 +20,7 @@ public class AuthenticationController {
     private final UserService userService;
 
     @PostMapping("/login")
-    public ResponseEntity<AuthTokenResponse> login(@RequestBody LoginRequest request) throws ResourceNotFoundException {
+    public ResponseEntity<AuthTokenResponse> login(@RequestBody LoginRequest request) {
         return ResponseEntity.ok(userService.login(request));
     }
 
@@ -32,7 +32,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<?> refresh(@RequestBody RefreshTokenRequest request){
+    public ResponseEntity<AuthTokenResponse> refresh(@RequestBody RefreshTokenRequest request){
         return ResponseEntity.ok(userService.refreshToken(request));
     }
 

@@ -75,7 +75,7 @@ public class RabbitMQConfig {
     public Binding bindDeliveryDlq(){
         return BindingBuilder.bind(deliveryDlq())
                 .to(deadLetterExchange())
-                .with("delivery.dlq");
+                .with("delivery.dead");
     }
 
     @Bean

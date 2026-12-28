@@ -49,6 +49,7 @@ orchestrator/.sts4-cache
 
 ### Delivery Engine (Go) ###
 delivery-engine/*.exe
+delivery-engine/.env
 delivery-engine/bin/
 delivery-engine/tmp/
 

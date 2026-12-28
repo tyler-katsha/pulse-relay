@@ -18,6 +18,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -34,11 +35,12 @@ public class JwtFilter extends OncePerRequestFilter {
             if(token != null) {
 
                 long userId = jwtHelper.extractUserId(token);
+                String publicID = jwtHelper.extractPublicId(token);
 
                 if(userId != 0L && SecurityContextHolder.getContext().getAuthentication() == null) {
                     UserDetails userDetails = userDetailsService.loadUserByUserId(userId);
 
-                    UserPrincipal principal = new UserPrincipal(userId,null,userDetails.getUsername(),userDetails.getPassword(),userDetails.getAuthorities());
+                    UserPrincipal principal = new UserPrincipal(userId,UUID.fromString(publicID),userDetails.getUsername(),userDetails.getPassword(),userDetails.getAuthorities());
 
                     if(jwtHelper.validateToken(token,userDetails)) {
                         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(principal,null,principal.getAuthorities());
@@ -57,7 +59,9 @@ public class JwtFilter extends OncePerRequestFilter {
 
     private String extractToken(HttpServletRequest request) {
         String bearerToken = request.getHeader("Authorization");
-        if(!bearerToken.equals("Bearer null") && StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")){
+        if(StringUtils.hasText(bearerToken) &&
+                bearerToken.startsWith("Bearer ") &&
+                !bearerToken.equals("Bearer null")){
             return bearerToken.substring(7);
         }
 

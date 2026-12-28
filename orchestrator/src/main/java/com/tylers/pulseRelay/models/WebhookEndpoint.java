@@ -24,10 +24,8 @@ public class WebhookEndpoint {
     @Column(name = "id",nullable = false)
     private Long id;
 
-    @UuidGenerator
     @Column(name = "public_id",unique = true,nullable = false,updatable = false)
     private UUID publicId;
-    @UuidGenerator
     @Column(name= "tenant_id",unique = true,nullable = false,updatable = false)
     private UUID tenantId;
     @Column(name = "target_url",nullable = false)

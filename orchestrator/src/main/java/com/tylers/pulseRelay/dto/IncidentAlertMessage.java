@@ -9,7 +9,6 @@ import java.util.UUID;
 
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class) // Python -> (Spring & Go)
 @Builder
-
 public record IncidentAlertMessage(
         UUID incidentId,
         UUID endpointId,
@@ -19,5 +18,6 @@ public record IncidentAlertMessage(
         double observedValue,
         double baselineMean,
         String summary,
+        boolean resolved,
         Instant detectedAt
 ) {}

@@ -26,6 +26,10 @@ spring:
 
 ### RabbitMQ ###
   rabbitmq:
+    host: ${BROKER_HOST:localhost}
+    port: ${BROKER_PORT:5672}
+    username: ${BROKER_USER}
+    password: ${BROKER_PASS}
     listener:
       simple:
         default-requeue-rejected: false

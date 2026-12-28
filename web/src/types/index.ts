@@ -11,14 +11,6 @@ export interface RegisterRequest {
     fullName: string;
 }
 
-export interface AuthResponse {
-    accessToken: string;
-    userId: string;
-    email: string;
-    fullName: string;
-    role: Role;
-}
-
 export interface AuthUser {
     userId: string;
     email: string;

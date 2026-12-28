@@ -5,23 +5,31 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingResponseWrapper;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
+@RequiredArgsConstructor
 public class IdempotencyFilter extends OncePerRequestFilter {
 
     private static final String HEADER = "Idempotency-Key";
-    private final Map<String, CacheResponse> tempCache = new ConcurrentHashMap<>();
+    private static final String KEY_PREFIX = "idempotency:spring:";
+    private static final Duration CACHE_TTL = Duration.ofHours(24);
+
+    private final RedisTemplate<String,Object> redisTemplate;
 
     @Override
-    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) throws ServletException {
+    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
         if(!"POST".equalsIgnoreCase(request.getMethod())){
             return true;
         }
@@ -41,11 +49,14 @@ public class IdempotencyFilter extends OncePerRequestFilter {
             return;
         }
 
-        if(tempCache.containsKey(key)) {
-            CacheResponse cachedVal = tempCache.get(key);
-
+        String redisKey = KEY_PREFIX + key.trim();
+        Object cached = redisTemplate.opsForValue().get(key);
+        if (cached instanceof CacheResponse cachedVal) {
             response.setStatus(cachedVal.status());
-            response.setContentType(cachedVal.contentType());
+            if (cachedVal.contentType() != null) {
+                response.setContentType(cachedVal.contentType());
+            }
+            response.setHeader("X-Idempotent-Replayed", "true");
             response.getOutputStream().write(cachedVal.body());
             return;
         }
@@ -53,8 +64,12 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         ContentCachingResponseWrapper wrapper = new ContentCachingResponseWrapper(response);
         filterChain.doFilter(request,wrapper);
 
-        if(response.getStatus() >= 200 && response.getStatus() < 300) {
-            tempCache.put(key,new CacheResponse(wrapper.getStatus(), wrapper.getContentType(),wrapper.getContentAsByteArray()));
+        if (wrapper.getStatus() >= 200 && wrapper.getStatus() < 300) {
+            redisTemplate.opsForValue().set(
+                    redisKey,
+                    new CacheResponse(wrapper.getStatus(), wrapper.getContentType(), wrapper.getContentAsByteArray()),
+                    CACHE_TTL
+            );
         }
 
         wrapper.copyBodyToResponse();

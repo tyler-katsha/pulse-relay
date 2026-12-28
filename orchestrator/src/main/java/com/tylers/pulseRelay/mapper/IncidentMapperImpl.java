@@ -14,8 +14,10 @@ public class IncidentMapperImpl implements IncidentMapper{
                 .anomalyType(message.anomalyType())
                 .severity(message.severity())
                 .zScore(message.zScore())
+                .observedValue(message.observedValue())
+                .baselineMean(message.baselineMean())
                 .summary(message.summary())
-                .resolved(false)
+                .resolved(message.resolved())
                 .detectedAt(message.detectedAt())
                 .build();
     }
@@ -28,7 +30,10 @@ public class IncidentMapperImpl implements IncidentMapper{
                 .anomalyType(incident.getAnomalyType())
                 .severity(incident.getSeverity())
                 .zScore(incident.getZScore())
+                .observedValue(incident.getObservedValue())
+                .baselineMean(incident.getBaselineMean())
                 .summary(incident.getSummary())
+                .resolved(incident.isResolved())
                 .detectedAt(incident.getDetectedAt())
                 .build();
     }

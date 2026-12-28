@@ -9,18 +9,19 @@ interface IncidentsProps {
 
 export function Incidents({ liveAlerts }: IncidentsProps) {
     const [persisted, setPersisted] = useState<IncidentAlertMessage[]>([]);
+    const [resolvedIds, setResolvedIds] = useState<Set<string>>(() => new Set());
+
+
 
     useEffect(() => {
         relayApi.getIncidents().then(setPersisted).catch(() => {});
     }, []);
 
-    // Merge live WebSocket alerts with persisted DB incidents without duplicates
-    const merged = [...liveAlerts, ...persisted].filter(
-        (item, idx, arr) => arr.findIndex((x) => x.incident_id === item.incident_id) === idx
-    );
+    const merged = [...liveAlerts, ...persisted].filter((item, idx, arr) => arr.findIndex((x) => x.incident_id === item.incident_id) === idx);
 
     const handleResolve = async (incidentId: string) => {
         await relayApi.resolveIncident(incidentId);
+        setResolvedIds((prev) => new Set(prev).add(incidentId));
         setPersisted((prev) =>
             prev.map((inc) =>
                 inc.incident_id === incidentId ? { ...inc, resolved: true } : inc
@@ -70,13 +71,13 @@ export function Incidents({ liveAlerts }: IncidentsProps) {
                                 </div>
                                 <p className="text-xs text-slate-300">{inc.summary}</p>
                                 <p className="font-mono text-[11px] text-slate-400">
-                                    Z-Score: {inc.z_score.toFixed(2)} • Observed: {inc.observed_value.toFixed(1)} •
-                                    Baseline: {inc.baseline_mean.toFixed(1)} •{' '}
-                                    {new Date(inc.detected_at).toLocaleTimeString()}
+                                    Z-Score: {(inc.z_score ?? 0).toFixed(2)} • Observed: {(inc.observed_value ?? 0).toFixed(1)} •
+                                    Baseline: {(inc.baseline_mean ?? 0).toFixed(1)} •{' '}
+                                    {inc.detected_at ? new Date(inc.detected_at).toLocaleTimeString() : '—'}
                                 </p>
                             </div>
 
-                            {inc.resolved ? (
+                            {inc.resolved || resolvedIds.has(inc.incident_id) ? (
                                 <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
                   <CheckCircle2 className="h-4 w-4" /> Resolved
                 </span>

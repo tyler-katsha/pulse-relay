@@ -31,8 +31,7 @@ public class EventLog {
     @UuidGenerator
     @Column(name = "event_id",unique = true,nullable = false,updatable = false)
     private UUID eventId;
-
-    @UuidGenerator
+    
     @Column(name = "tenant_id",nullable = false,unique = true,updatable = false)
     private UUID tenantId;
 
