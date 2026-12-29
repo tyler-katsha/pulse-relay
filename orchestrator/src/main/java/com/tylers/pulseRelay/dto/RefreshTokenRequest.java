@@ -1,4 +1,7 @@
 package com.tylers.pulseRelay.dto;
 
-public record RefreshTokenRequest(String token) {
-}
+import jakarta.validation.constraints.NotBlank;
+
+public record RefreshTokenRequest(
+        @NotBlank(message = "token is required") String token
+) {}

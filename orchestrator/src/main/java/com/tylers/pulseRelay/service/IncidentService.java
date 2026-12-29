@@ -23,6 +23,7 @@ public class IncidentService {
 
     @Transactional
     public void recordIncident(IncidentAlertMessage alert) {
+        if(alert == null) return;
         incidentRepository.save(incidentMapper.toIncident(alert));
     }
 

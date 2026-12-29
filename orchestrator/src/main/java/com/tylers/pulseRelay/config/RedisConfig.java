@@ -1,11 +1,17 @@
 package com.tylers.pulseRelay.config;
 
+import io.lettuce.core.RedisClient;
+import io.lettuce.core.api.StatefulRedisConnection;
+import io.lettuce.core.codec.ByteArrayCodec;
+import io.lettuce.core.codec.RedisCodec;
+import io.lettuce.core.codec.StringCodec;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.*;
 
@@ -17,7 +23,21 @@ import java.util.Map;
 @EnableCaching
 public class RedisConfig {
 
+    @Configuration
+    public class RateLimitRedisConfig {
 
+        @Bean
+        public ProxyManager<String> proxyManager(LettuceConnectionFactory connectionFactory) {
+            RedisClient redisClient = (RedisClient) connectionFactory.getNativeClient();
+            StatefulRedisConnection<String, byte[]> connection =
+                    redisClient.connect(RedisCodec.of(StringCodec.UTF8, ByteArrayCodec.INSTANCE));
+
+            return Bucket4jLettuce.casBasedBuilder(connection)
+                    .expirationAfterWrite(ExpirationAfterWriteStrategy
+                            .basedOnTimeForRefillingBucketUpToMax(Duration.ofSeconds(10)))
+                    .build();
+        }
+    }
     @Bean
     public RedisTemplate<String,Object> redisTemplate(RedisConnectionFactory factory) {
 

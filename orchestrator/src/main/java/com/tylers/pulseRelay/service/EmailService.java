@@ -71,7 +71,7 @@ public class EmailService {
                 %s
                 
                 This link expires in 15 minutes. If you did not create an account, you can ignore this email
-                """, request.email(), verificationLink);
+                """, request.fullName(), verificationLink);
 
         SimpleMailMessage message = new SimpleMailMessage();
 

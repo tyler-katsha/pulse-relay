@@ -46,6 +46,7 @@ orchestrator/.project
 orchestrator/.settings
 orchestrator/.springBeans
 orchestrator/.sts4-cache
+orchestrator/.env
 
 ### Delivery Engine (Go) ###
 delivery-engine/*.exe

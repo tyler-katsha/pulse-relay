@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 public class UserMapperImpl implements UserMapper{
     @Override
     public User toUser(RegisterRequest request) {
+        if(request == null) return null;
         return User.builder()
                 .email(request.email())
                 .password(request.password())

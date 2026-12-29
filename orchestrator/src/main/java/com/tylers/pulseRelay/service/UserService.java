@@ -26,8 +26,7 @@ public class UserService {
     private final TokenSessionService tokenSessionService;
     private final EmailService emailService;
     private final UserMapper userMapper;
-
-    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);
+    private final BCryptPasswordEncoder passwordEncoder;
 
     private static final String VERIFY_PREFIX = "auth:verify:";
     private static final Duration VERIFY_TTL = Duration.ofMinutes(15);
@@ -36,6 +35,9 @@ public class UserService {
 
     public void register(RegisterRequest request) {
 
+        if(!emailService.hasMXRecord(request.email())) {
+            throw new InvalidEmailException("Invalid Email Domain");
+        }
         if(userRepository.existsByEmail(request.email())) {
             throw new IllegalArgumentException("Account already in use.");
         }
@@ -98,7 +100,7 @@ public class UserService {
         try{
             userId = Long.parseLong(parts[0]);
         } catch(NumberFormatException e){
-            throw new MalformedTokenException("Malformed token");
+            throw new IllegalArgumentException("Malformed UserID");
         }
 
         var familyId = parts[1];
@@ -121,6 +123,7 @@ public class UserService {
     }
 
     public void logout(long userId,String familyToken) {
+        if(userId == 0L || familyToken == null || familyToken.isBlank()) return;
         tokenSessionService.revokeSession(userId,familyToken);
     }
 
@@ -157,7 +160,7 @@ public class UserService {
     }
 
     public void resendVerification(String email) {
-        String normalizedEmail = email.trim().toLowerCase();
+        String normalizedEmail = email.trim();
         String cooldownKey = VERIFY_COOLDOWN_PREFIX + normalizedEmail;
 
         Boolean acquired = redisTemplate.opsForValue().setIfAbsent(cooldownKey,"1",RESEND_COOLDOWN);

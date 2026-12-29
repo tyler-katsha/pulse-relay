@@ -35,6 +35,9 @@ public class WebhookEndpointService {
 
     @Transactional
     public WebhookEndpointResponse createEndpoint(UUID tenantId, String targetUrl) {
+
+        if(tenantId == null || targetUrl == null || targetUrl.isBlank())
+            throw new IllegalStateException("TenantID or publicID cannot be null");
         WebhookEndpoint endpoint = WebhookEndpoint.builder()
                 .publicId(UUID.randomUUID())
                 .tenantId(tenantId)
@@ -49,10 +52,12 @@ public class WebhookEndpointService {
     }
 
     @Transactional
-    public WebhookEndpointResponse setActive(UUID tenantId, UUID endpointPublicId, boolean isActive) throws ResourceNotFoundException {
+    public WebhookEndpointResponse setActive(UUID tenantId, UUID publicId, boolean isActive) throws ResourceNotFoundException {
+        if(tenantId == null || publicId == null)
+            throw new IllegalStateException("TenantID or publicID cannot be null");
         WebhookEndpoint endpoint = webhookEndpointRepository
-                .findByPublicIdAndTenantId(endpointPublicId, tenantId)
-                .orElseThrow(() -> new ResourceNotFoundException("Webhook endpoint not found: " + endpointPublicId));
+                .findByPublicIdAndTenantId(publicId, tenantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Webhook endpoint not found: " + publicId));
 
         endpoint.setActive(isActive);
         WebhookEndpoint saved = webhookEndpointRepository.save(endpoint);

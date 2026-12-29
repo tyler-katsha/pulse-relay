@@ -18,16 +18,12 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
 
-
     @Override
     public UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
-        Optional<User> user;
-        try {
-            user = Optional.of(userRepository.findByEmail(username)
-                    .orElseThrow(() -> new ResourceNotFoundException("Email doesn't exist")));
-        } catch (ResourceNotFoundException e) {
-            throw new RuntimeException(e);
-        }
+
+        Optional<User> user = Optional.of(userRepository.findByEmail(username)
+             .orElseThrow(() -> new ResourceNotFoundException("Email doesn't exist")));
+
 
         return UserPrincipal.builder()
                 .username(user.get().getEmail())
@@ -36,13 +32,9 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
 
     public UserDetails loadUserByUserId(@NonNull long userId) throws UsernameNotFoundException {
-        Optional<User> user;
-        try {
-            user = Optional.of(userRepository.findById(userId)
-                    .orElseThrow(() -> new ResourceNotFoundException("ID doesn't exist")));
-        } catch (ResourceNotFoundException e) {
-            throw new RuntimeException(e);
-        }
+        Optional<User> user = Optional.of(userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("ID doesn't exist")));
+
 
         return UserPrincipal.builder()
                 .username(user.get().getEmail())

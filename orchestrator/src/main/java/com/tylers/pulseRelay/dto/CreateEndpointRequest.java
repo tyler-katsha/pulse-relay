@@ -10,5 +10,4 @@ public record CreateEndpointRequest(
         @NotBlank(message = "Target URL is required")
         @Pattern(regexp = "^https?://.+", message = "Target URL must start with http:// or https://")
         String targetUrl
-) {
-}
+) {}

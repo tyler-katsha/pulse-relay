@@ -3,6 +3,7 @@ package com.tylers.pulseRelay.service;
 import com.tylers.pulseRelay.dto.DeliveryCommandMessage;
 import com.tylers.pulseRelay.dto.DeliveryTelemetryMessage;
 import com.tylers.pulseRelay.dto.EventIngestedMessage;
+import com.tylers.pulseRelay.dto.EventLogResponse;
 import com.tylers.pulseRelay.enums.EventStatus;
 import com.tylers.pulseRelay.exception.ResourceNotFoundException;
 import com.tylers.pulseRelay.messaging.DeliveryPublisher;
@@ -38,7 +39,7 @@ public class EventService {
     @Transactional
     public DeliveryCommandMessage registerAndBuildCommand(EventIngestedMessage message) throws ResourceNotFoundException {
 
-        WebhookEndpoint endpoint = webhookEndpointRepository.findByPublicIdAndTenantId(message.eventId(),message.tenantId())
+        WebhookEndpoint endpoint = webhookEndpointRepository.findByPublicIdAndTenantId(message.endpointId(),message.tenantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Webhook endpoint not found"));
 
         if(!endpoint.isActive()) {
@@ -49,6 +50,7 @@ public class EventService {
                 .eventId(message.eventId())
                 .tenantId(message.tenantId())
                 .webhookEndpoint(endpoint)
+                .eventType(message.eventType())
                 .idempotencyKey(message.idempotencyKey())
                 .payload(message.payload().toString())
                 .status(EventStatus.PENDING)
@@ -73,7 +75,7 @@ public class EventService {
     public void updateFromTelemetry(DeliveryTelemetryMessage telemetry) {
         eventLogRepository.findByEventId(telemetry.eventId()).ifPresentOrElse(event -> {
             event.setStatus(EventStatus.valueOf(telemetry.status()));
-            event.setLastHttpStatus(telemetry.httpStatuCode() == 0 ? null : telemetry.httpStatuCode());
+            event.setLastHttpStatus(telemetry.httpStatusCode() == 0 ? null : telemetry.httpStatusCode());
             event.setAttemptCount(telemetry.attemptNumber());
             event.setUpdatedAt(Instant.now());
             eventLogRepository.save(event);
@@ -90,8 +92,13 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public List<EventLog> getFailedEvents(UUID tenantId) {
-        return eventLogRepository.findByTenantIdAndStatusOrderByCreatedAtDesc(tenantId,EventStatus.FAILED);
+    public List<EventLogResponse> getFailedEvents(UUID tenantId) {
+
+        List<EventLog> events = eventLogRepository.findByTenantIdAndStatusOrderByCreatedAtDesc(tenantId,EventStatus.FAILED);
+
+        return events.stream()
+                .map(EventLogResponse::from)
+                .toList();
     }
 
     @Transactional
@@ -116,7 +123,7 @@ public class EventService {
     }
 
     private void requeueEvent(EventLog log) {
-        log.setStatus(EventStatus.FAILED);
+        log.setStatus(EventStatus.PENDING);
         log.setAttemptCount(0);
         log.setUpdatedAt(Instant.now());
         eventLogRepository.save(log);

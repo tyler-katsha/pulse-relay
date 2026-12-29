@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 public class IncidentMapperImpl implements IncidentMapper{
     @Override
     public Incident toIncident(IncidentAlertMessage message) {
+
+        if(message == null) return null;
         return Incident.builder()
                 .incidentId(message.incidentId())
                 .endpointId(message.endpointId())
@@ -24,6 +26,9 @@ public class IncidentMapperImpl implements IncidentMapper{
 
     @Override
     public IncidentAlertMessage toDto(Incident incident) {
+
+        if(incident == null) return null;
+
         return IncidentAlertMessage.builder()
                 .incidentId(incident.getIncidentId())
                 .endpointId(incident.getEndpointId())

@@ -1,5 +1,6 @@
 package com.tylers.pulseRelay.controller;
 
+import com.tylers.pulseRelay.annotation.RateLimited;
 import com.tylers.pulseRelay.dto.CreateEndpointRequest;
 import com.tylers.pulseRelay.dto.ToggleEndpointRequest;
 import com.tylers.pulseRelay.dto.UserPrincipal;
@@ -15,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.NoSuchAlgorithmException;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,18 +27,21 @@ public class WebhookEndpointController {
 
     private final WebhookEndpointService webhookEndpointService;
 
+    @RateLimited(capacity = 50,tokens = 200,unit = ChronoUnit.MINUTES)
     @GetMapping
     public ResponseEntity<List<WebhookEndpointResponse>> getEndpoints(@AuthenticationPrincipal UserPrincipal principal) {
         return ResponseEntity.ok(webhookEndpointService.getTenantEndpoints(principal.getPublicId()));
     }
 
+    @RateLimited(capacity = 5,tokens = 5,unit = ChronoUnit.MINUTES)
     @PostMapping
-    public ResponseEntity<WebhookEndpointResponse> createEndpoint(@AuthenticationPrincipal UserPrincipal principal, @Valid @RequestBody CreateEndpointRequest request) throws NoSuchAlgorithmException {
+    public ResponseEntity<WebhookEndpointResponse> createEndpoint(@AuthenticationPrincipal UserPrincipal principal, @Valid @RequestBody CreateEndpointRequest request) {
         // Service generates a random HMAC signing_secret (e.g., "whsec_" + 32 random hex bytes)
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(webhookEndpointService.createEndpoint(principal.getPublicId(),request.targetUrl()));
     }
 
+    @RateLimited(capacity = 5,tokens = 5,unit = ChronoUnit.MINUTES)
     @PutMapping("/{publicId}")
     public ResponseEntity<WebhookEndpointResponse> toggleEndpoint(@AuthenticationPrincipal UserPrincipal principal,@PathVariable UUID publicId, @Valid @RequestBody ToggleEndpointRequest request) throws ResourceNotFoundException {
         return ResponseEntity.ok(webhookEndpointService.setActive(principal.getPublicId(),publicId,request.active()));

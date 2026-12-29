@@ -1,6 +1,5 @@
 package com.tylers.pulseRelay.repository;
 
-import com.tylers.pulseRelay.dto.WebhookEndpointResponse;
 import com.tylers.pulseRelay.models.WebhookEndpoint;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
