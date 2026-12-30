@@ -20,7 +20,7 @@ public record DeliveryCommandMessage(
         @NotBlank(message = "signingSecret is required") String signingSecret,
         String eventType,
         @NotNull(message = "payload is required") @JsonRawValue JsonNode payload,
-        @NotNull(message = "attemptNumber is required") @Min(0) int attemptNumber,
-        @NotNull(message = "maxAttempts is required") @Min(0) int maxAttempts
+        @Min(0) Integer attemptNumber,
+        @Min(0) Integer maxAttempts
 ) {
 }

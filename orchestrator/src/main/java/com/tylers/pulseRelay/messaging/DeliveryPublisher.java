@@ -11,12 +11,11 @@ import org.springframework.validation.annotation.Validated;
 
 @Component
 @RequiredArgsConstructor
-@Validated
 public class DeliveryPublisher {
 
     private final RabbitTemplate rabbitTemplate;
 
-    public void publish(@Valid DeliveryCommandMessage commandMessage) {
+    public void publish(DeliveryCommandMessage commandMessage) {
         if(commandMessage == null) return;
         CorrelationData data = new CorrelationData(commandMessage.eventId().toString());
 

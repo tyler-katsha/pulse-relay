@@ -48,7 +48,6 @@ public class Incident {
     @Builder.Default
     @Column(name = "resolved",nullable = false)
     private boolean resolved = false;
-    @CreationTimestamp
     @Column(name = "detected_at",nullable = false)
     private Instant detectedAt;
 }

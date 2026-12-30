@@ -31,7 +31,7 @@ async function performTokenRefresh(): Promise<string> {
         throw new Error(`Refresh failed (${res.status})`);
     }
 
-    const data: AuthTokenResponse = await res.json();
+    const data = normalizeTokens(await res.json());
     authStorage.setTokens(data);
     return data.accessToken;
 }
@@ -98,7 +98,8 @@ async function request<T>(
     }
 
     if (res.status === 204) return undefined as T;
-    return res.json();
+    const text = await res.text();
+    return text ? (JSON.parse(text) as T) : (undefined as T);
 }
 
 const springRequest = <T,>(path: string, options?: RequestInit, allowRefresh = true) => request<T>(SPRING_API, path, options, allowRefresh);
@@ -107,19 +108,26 @@ const goRequest = <T,>(path: string, options?: RequestInit) => request<T>(GO_API
 
 // --- Spring Boot Auth Endpoints (allowRefresh = false to prevent loops) ---
 export const authApi = {
-    login: (body: LoginRequest) =>
-        springRequest<AuthResponse>(
+    login: async (body: LoginRequest): Promise<AuthResponse> => {
+        const raw = await springRequest<AuthResponse & RawTokenPayload>(
             '/api/auth/login',
             { method: 'POST', body: JSON.stringify(body) },
             false
-        ),
+        );
+        return normalizeTokens(raw);
+    },
 
-    register: (body: RegisterRequest) =>
-        springRequest<AuthResponse | { message: string }>(
+    register: async (body: RegisterRequest): Promise<AuthResponse | { message: string }> => {
+        const raw = await springRequest<(AuthResponse & RawTokenPayload) | { message: string }>(
             '/api/auth/register',
             { method: 'POST', body: JSON.stringify(body) },
             false
-        ),
+        );
+        if ('access_token' in raw || 'accessToken' in raw) {
+            return normalizeTokens(raw as AuthResponse & RawTokenPayload);
+        }
+        return raw;
+    },
 
     logout: (familyId: string) =>
         springRequest<void>(
@@ -132,12 +140,15 @@ export const authApi = {
             false
         ),
 
-    verifyAccount: (token: string) =>
-        springRequest<AuthResponse | null>(
+    verifyAccount: async (token: string): Promise<AuthResponse | null> => {
+        const raw = await springRequest<(AuthResponse & RawTokenPayload) | null>(
             `/api/auth/verify?token=${encodeURIComponent(token)}`,
             { method: 'GET' },
             false
-        ),
+        );
+        return raw ? normalizeTokens(raw) : null;
+    },
+
     resendVerification: (email: string) =>
         springRequest<{ message: string }>(
             '/api/auth/resend-verification',
@@ -206,3 +217,21 @@ export const relayApi = {
             body: JSON.stringify(config),
         }),
 };
+
+type RawTokenPayload = {
+    accessToken?: string;
+    refreshToken?: string;
+    familyId?: string;
+    access_token?: string;
+    refresh_token?: string;
+    family_id?: string;
+};
+
+function normalizeTokens<T extends RawTokenPayload>(raw: T): T & AuthTokenResponse {
+    return {
+        ...raw,
+        accessToken: raw.accessToken ?? raw.access_token ?? '',
+        refreshToken: raw.refreshToken ?? raw.refresh_token ?? '',
+        familyId: raw.familyId ?? raw.family_id ?? '',
+    };
+}

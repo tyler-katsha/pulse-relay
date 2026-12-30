@@ -83,9 +83,9 @@ export interface ChaosConfig {
 }
 
 export interface AuthTokenResponse {
-    accessToken: string;
-    refreshToken: string;
-    familyId: string;
+    access_token: string;
+    refresh_token: string;
+    family_id: string;
 }
 
 export interface AuthResponse extends AuthTokenResponse {

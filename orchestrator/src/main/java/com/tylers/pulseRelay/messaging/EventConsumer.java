@@ -16,24 +16,35 @@ import org.springframework.validation.annotation.Validated;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-@Validated
 public class EventConsumer {
 
     private final EventService eventService;
     private final DeliveryPublisher publisher;
 
     @RabbitListener(queues = RabbitMQConfig.EVENTS_INGESTED_QUEUE)
-    public void handleIngestedQueue(@Valid EventIngestedMessage message) {
-        if(message == null)
+    public void handleIngestedQueue(EventIngestedMessage message) {
+        if (message == null) {
             throw new IllegalArgumentException("Cannot have a null object");
+        }
+
         try {
             DeliveryCommandMessage command = eventService.registerAndBuildCommand(message);
             publisher.publish(command);
-        } catch(DataIntegrityViolationException e) {
-            log.warn("Duplicate idempotency key ignored: {}",message.idempotencyKey());
+        } catch (DataIntegrityViolationException e) {
+            if (isUniqueViolation(e)) {
+                log.warn("Duplicate idempotency key ignored: {}", message.idempotencyKey());
+            } else {
+                log.error("Database constraint violation for eventId={}: {}",
+                        message.eventId(), e.getMostSpecificCause().getMessage());
+                throw e;
+            }
         } catch (ResourceNotFoundException e) {
-            log.warn("Resource not found: {}",e.getMessage());
+            log.warn("Resource not found: {}", e.getMessage());
         }
     }
 
+    private boolean isUniqueViolation(DataIntegrityViolationException e) {
+        Throwable cause = e.getRootCause();
+        return cause instanceof java.sql.SQLException sqlEx && "23505".equals(sqlEx.getSQLState());
+    }
 }

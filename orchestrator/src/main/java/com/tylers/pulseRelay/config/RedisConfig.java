@@ -8,6 +8,8 @@ import io.lettuce.core.api.StatefulRedisConnection;
 import io.lettuce.core.codec.ByteArrayCodec;
 import io.lettuce.core.codec.RedisCodec;
 import io.lettuce.core.codec.StringCodec;
+import io.netty.resolver.DefaultAddressResolverGroup;
+import org.springframework.boot.data.redis.autoconfigure.ClientResourcesBuilderCustomizer;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -57,10 +59,10 @@ public class RedisConfig {
         return template;
     }
 
-//    @Bean
-//    public CacheManager defaultCacheManager(){
-//        return new ConcurrentMapCacheManager();
-//    }
+    @Bean
+    public ClientResourcesBuilderCustomizer lettuceClientResourcesCustomizer() {
+        return builder -> builder.addressResolverGroup(DefaultAddressResolverGroup.INSTANCE);
+    }
 
     @Bean
     public RedisCacheManager redisCacheManager(RedisConnectionFactory connectionFactory){

@@ -14,12 +14,11 @@ import org.springframework.validation.annotation.Validated;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-@Validated
 public class DQListener {
 
     private final EventService eventService;
     @RabbitListener(queues = RabbitMQConfig.DELIVERY_DLQ)
-    public void processFailedMessages(@Valid DeliveryCommandMessage failedCommand) {
+    public void processFailedMessages(DeliveryCommandMessage failedCommand) {
         if(failedCommand == null) return;
         log.error("Event moved to DLQ after max retries | eventId={} endpointId={} attempts={}", failedCommand.eventId(), failedCommand.endpointId(), failedCommand.attemptNumber());
         eventService.markAsFailed(failedCommand.eventId());

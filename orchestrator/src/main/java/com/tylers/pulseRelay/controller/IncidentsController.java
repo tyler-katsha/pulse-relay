@@ -22,13 +22,13 @@ public class IncidentsController {
 
     private final IncidentService incidentService;
 
-    @RateLimited(capacity = 50,tokens = 200,unit = ChronoUnit.MINUTES)
+    @RateLimited(capacity = 200,tokens = 200,unit = ChronoUnit.MINUTES)
     @GetMapping
     public ResponseEntity<List<IncidentAlertMessage>> getIncidents(@AuthenticationPrincipal UserPrincipal user) {
         return ResponseEntity.ok(incidentService.getTenantIncidents(user.getPublicId()));
     }
 
-    @RateLimited(capacity = 5,tokens = 5,unit = ChronoUnit.MINUTES)
+    @RateLimited(capacity = 200,tokens = 200,unit = ChronoUnit.MINUTES)
     @PostMapping("/{incidentId}/resolve")
     public ResponseEntity<Void> resolveIncident(@AuthenticationPrincipal UserPrincipal user, @PathVariable UUID incidentId) throws ResourceNotFoundException {
         incidentService.resolveIncident(user.getPublicId(), incidentId);

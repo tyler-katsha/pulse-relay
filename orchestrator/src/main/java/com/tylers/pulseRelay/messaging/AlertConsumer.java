@@ -14,13 +14,13 @@ import org.springframework.validation.annotation.Validated;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-@Validated
 public class AlertConsumer {
 
     private final IncidentService incidentService;
 
     @RabbitListener(queues = RabbitMQConfig.INCIDENTS_ALERTS_QUEUE)
-    public void handleIncidentsAlerts(@Valid IncidentAlertMessage message) {
+    public void handleIncidentsAlerts(IncidentAlertMessage message) {
+        log.info("Received incident alert: {}", message);
         incidentService.recordIncident(message);
     }
 }

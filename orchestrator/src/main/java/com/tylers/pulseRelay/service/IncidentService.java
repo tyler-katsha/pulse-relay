@@ -23,8 +23,14 @@ public class IncidentService {
 
     @Transactional
     public void recordIncident(IncidentAlertMessage alert) {
-        if(alert == null) return;
-        incidentRepository.save(incidentMapper.toIncident(alert));
+        if(alert == null) {
+            log.warn("Received null incident alert — skipping");
+            return;
+        }
+
+        var saved = incidentRepository.save(incidentMapper.toIncident(alert));
+        log.info("Saved incident id={} incidentId={} endpointId={}",
+                saved.getId(), saved.getIncidentId(), saved.getEndpointId());
     }
 
 

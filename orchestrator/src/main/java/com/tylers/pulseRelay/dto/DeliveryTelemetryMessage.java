@@ -13,10 +13,10 @@ import java.util.UUID;
 public record DeliveryTelemetryMessage(
     @NotNull(message = "eventId is required") UUID eventId,
     @NotNull(message = "endpointId is required") UUID endpointId,
-    @NotNull(message = "attemptNumber is required") @Min(0) int attemptNumber,
+    @Min(0) Integer attemptNumber,
     @NotNull(message = "status is required") String status,
-    @NotNull(message = "httpStatusCode is required") @Min(100) @Max(999) int httpStatusCode,
-    @NotNull(message = "latencyMs is required") @Min(0) long latencyMs,
+    @Min(100) @Max(999) Integer httpStatusCode,
+    @Min(0) Long latencyMs,
     @NotBlank(message = "latencyMs is required") String errorMessage,
     @NotNull(message = "deliveryAt is required") @PastOrPresent(message = "Created 'deliveryAt' cannot be in the future") Instant deliveryAt
 ) {}

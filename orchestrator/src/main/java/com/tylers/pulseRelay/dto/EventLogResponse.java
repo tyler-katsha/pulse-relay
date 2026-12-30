@@ -18,7 +18,7 @@ public record EventLogResponse(
         String eventType,
         @NotBlank @JsonRawValue String payload,
         @NotNull(message = "status is required") EventStatus status,
-        @Min(0) int attemptCount,
+        @Min(0) Integer attemptCount,
         @Min(100) @Max(999) Integer lastHttpStatus,
         @NotNull(message = "createdAt is required") @PastOrPresent(message = "Created 'createdAt' cannot be in the future") Instant createdAt,
         @NotNull(message = "updatedAt is required") @PastOrPresent(message = "Created 'updatedAt' cannot be in the future") Instant updatedAt

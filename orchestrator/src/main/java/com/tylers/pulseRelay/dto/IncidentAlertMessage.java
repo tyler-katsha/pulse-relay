@@ -18,10 +18,10 @@ public record IncidentAlertMessage(
         @NotNull(message = "endpointId is required") UUID endpointId,
         @NotBlank(message = "anomalyType is required") String anomalyType,
         @NotBlank(message = "severity is required") String severity,
-        @NotNull(message = "zScore is required") double zScore,
-        @NotNull(message = "observedValue is required") double observedValue,
-        @NotNull(message = "baselineMean is required") double baselineMean,
+        Double zScore,
+        Double observedValue,
+        Double baselineMean,
         @NotBlank(message = "summary is required") String summary,
-        @NotNull(message = "resolved is required") boolean resolved,
+        Boolean resolved,
         @NotNull(message = "detectedAt is required") @PastOrPresent(message = "Created 'detectedAt' cannot be in the future") Instant detectedAt
 ) {}

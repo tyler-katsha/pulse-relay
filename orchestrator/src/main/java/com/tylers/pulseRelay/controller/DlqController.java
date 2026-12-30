@@ -23,19 +23,20 @@ public class DlqController {
 
     private final EventService eventService;
 
-    @RateLimited(capacity = 50,tokens = 200,unit = ChronoUnit.MINUTES)
+    @RateLimited(capacity = 200,tokens = 200,unit = ChronoUnit.MINUTES)
     @GetMapping
     public ResponseEntity<List<EventLogResponse>> getFailedEvents(@AuthenticationPrincipal UserPrincipal user) {
         return ResponseEntity.ok(eventService.getFailedEvents(user.getPublicId()));
     }
 
-    @RateLimited(unit = ChronoUnit.MINUTES)
+    @RateLimited(capacity = 200,tokens = 200,unit = ChronoUnit.MINUTES)
     @PostMapping("/{eventId}/replay")
     public ResponseEntity<Void> replayEvent(@AuthenticationPrincipal UserPrincipal user, @PathVariable UUID eventId) throws ResourceNotFoundException {
         eventService.replayEvent(user.getPublicId(), eventId);
         return ResponseEntity.accepted().build();
     }
-    @RateLimited(unit = ChronoUnit.MINUTES)
+
+    @RateLimited(capacity = 200,tokens = 200,unit = ChronoUnit.MINUTES)
     @PostMapping("/replay-all")
     public ResponseEntity<Map<String,Integer>> replayAll(@AuthenticationPrincipal UserPrincipal user) {
         int count = eventService.replayAllEvent(user.getPublicId());

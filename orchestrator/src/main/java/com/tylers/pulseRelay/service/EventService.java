@@ -46,12 +46,17 @@ public class EventService {
             throw new IllegalStateException("Webhook endpoint is paused: " + message.endpointId());
         }
 
+
+        String idemKey = (message.idempotencyKey() == null || message.idempotencyKey().isBlank())
+                ? message.eventId().toString()
+                : message.idempotencyKey();
+
         EventLog log = EventLog.builder()
                 .eventId(message.eventId())
                 .tenantId(message.tenantId())
                 .webhookEndpoint(endpoint)
                 .eventType(message.eventType())
-                .idempotencyKey(message.idempotencyKey())
+                .idempotencyKey(idemKey)
                 .payload(message.payload().toString())
                 .status(EventStatus.PENDING)
                 .attemptCount(0)
@@ -135,7 +140,7 @@ public class EventService {
                 .endpointId(endpoint.getPublicId())
                 .targetUrl(endpoint.getTargetUrl())
                 .signingSecret(endpoint.getSigningSecret())
-                .eventType(log.getStatus().toString())
+                .eventType(log.getEventType())
                 .payload(parseJson(log.getPayload()))
                 .attemptNumber(1)
                 .maxAttempts(DEFAULT_MAX_ATTEMPTS)

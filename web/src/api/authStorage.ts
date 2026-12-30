@@ -8,15 +8,20 @@ const USER_KEY = 'pr_user';
 type TokenListener = (tokens: AuthTokenResponse | null) => void;
 const listeners = new Set<TokenListener>();
 
+function readSafe(key: string): string | null {
+    const val = localStorage.getItem(key);
+    if (!val || val === 'undefined' || val === 'null') return null;
+    return val;
+}
 export const authStorage = {
-    getAccessToken: () => localStorage.getItem(ACCESS_KEY),
-    getRefreshToken: () => localStorage.getItem(REFRESH_KEY),
-    getFamilyId: () => localStorage.getItem(FAMILY_KEY),
+    getAccessToken: () => readSafe(ACCESS_KEY),
+    getRefreshToken: () => readSafe(REFRESH_KEY),
+    getFamilyId: () => readSafe(FAMILY_KEY),
 
     getTokens: (): AuthTokenResponse | null => {
-        const accessToken = localStorage.getItem(ACCESS_KEY);
-        const refreshToken = localStorage.getItem(REFRESH_KEY);
-        const familyId = localStorage.getItem(FAMILY_KEY);
+        const accessToken = readSafe(ACCESS_KEY);
+        const refreshToken = readSafe(REFRESH_KEY);
+        const familyId = readSafe(FAMILY_KEY);
 
         if (!accessToken || !refreshToken || !familyId) return null;
         return { accessToken, refreshToken, familyId };
@@ -32,6 +37,9 @@ export const authStorage = {
     },
 
     setTokens: (tokens: AuthTokenResponse) => {
+        if (!tokens.accessToken || !tokens.refreshToken || !tokens.familyId) {
+            throw new Error('Invalid token response from server');
+        }
         localStorage.setItem(ACCESS_KEY, tokens.accessToken);
         localStorage.setItem(REFRESH_KEY, tokens.refreshToken);
         localStorage.setItem(FAMILY_KEY, tokens.familyId);

@@ -1,32 +1,48 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import { relayApi } from '../api/client';
 import type { IncidentAlertMessage } from '../types';
 
 interface IncidentsProps {
     liveAlerts: IncidentAlertMessage[];
+    onDismissAlert?: (incidentId: string) => void;
 }
 
-export function Incidents({ liveAlerts }: IncidentsProps) {
+export function Incidents({ liveAlerts, onDismissAlert }: IncidentsProps) {
     const [persisted, setPersisted] = useState<IncidentAlertMessage[]>([]);
-    const [resolvedIds, setResolvedIds] = useState<Set<string>>(() => new Set());
-
-
+    const [dismissedIds, setDismissedIds] = useState<Set<string>>(() => new Set());
+    const [resolvingId, setResolvingId] = useState<string | null>(null);
 
     useEffect(() => {
         relayApi.getIncidents().then(setPersisted).catch(() => {});
     }, []);
 
-    const merged = [...liveAlerts, ...persisted].filter((item, idx, arr) => arr.findIndex((x) => x.incident_id === item.incident_id) === idx);
+    const removeFromView = (incidentId: string) => {
+        setDismissedIds((prev) => new Set(prev).add(incidentId));
+        setPersisted((prev) => prev.filter((inc) => inc.incident_id !== incidentId));
+        onDismissAlert?.(incidentId);
+    };
+
+    // Persisted (DB) takes precedence over liveAlerts; hide anything resolved or dismissed
+    const activeIncidents = [...persisted, ...liveAlerts]
+        .filter((item, idx, arr) => arr.findIndex((x) => x.incident_id === item.incident_id) === idx)
+        .filter((inc) => !inc.resolved && !dismissedIds.has(inc.incident_id));
 
     const handleResolve = async (incidentId: string) => {
-        await relayApi.resolveIncident(incidentId);
-        setResolvedIds((prev) => new Set(prev).add(incidentId));
-        setPersisted((prev) =>
-            prev.map((inc) =>
-                inc.incident_id === incidentId ? { ...inc, resolved: true } : inc
-            )
-        );
+        setResolvingId(incidentId);
+        try {
+            await relayApi.resolveIncident(incidentId);
+            removeFromView(incidentId);
+        } catch (err) {
+            const msg = err instanceof Error ? err.message.toLowerCase() : '';
+            if (msg.includes('not found') || msg.includes('404')) {
+                removeFromView(incidentId);
+            } else {
+                console.error('Failed to resolve incident:', err);
+            }
+        } finally {
+            setResolvingId(null);
+        }
     };
 
     return (
@@ -38,13 +54,13 @@ export function Incidents({ liveAlerts }: IncidentsProps) {
                 </p>
             </div>
 
-            {merged.length === 0 ? (
+            {activeIncidents.length === 0 ? (
                 <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-10 text-center text-sm text-slate-500">
                     No anomalies detected. All endpoints operating within baseline thresholds.
                 </div>
             ) : (
                 <div className="space-y-3">
-                    {merged.map((inc) => (
+                    {activeIncidents.map((inc) => (
                         <div
                             key={inc.incident_id}
                             className="flex flex-col justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:flex-row sm:items-center"
@@ -57,8 +73,8 @@ export function Incidents({ liveAlerts }: IncidentsProps) {
                                         }`}
                                     />
                                     <span className="text-sm font-semibold text-slate-100">
-                    {inc.anomaly_type}
-                  </span>
+                                        {inc.anomaly_type}
+                                    </span>
                                     <span
                                         className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                                             inc.severity === 'CRITICAL'
@@ -66,8 +82,8 @@ export function Incidents({ liveAlerts }: IncidentsProps) {
                                                 : 'bg-amber-500/20 text-amber-300'
                                         }`}
                                     >
-                    {inc.severity}
-                  </span>
+                                        {inc.severity}
+                                    </span>
                                 </div>
                                 <p className="text-xs text-slate-300">{inc.summary}</p>
                                 <p className="font-mono text-[11px] text-slate-400">
@@ -77,18 +93,13 @@ export function Incidents({ liveAlerts }: IncidentsProps) {
                                 </p>
                             </div>
 
-                            {inc.resolved || resolvedIds.has(inc.incident_id) ? (
-                                <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
-                  <CheckCircle2 className="h-4 w-4" /> Resolved
-                </span>
-                            ) : (
-                                <button
-                                    onClick={() => handleResolve(inc.incident_id)}
-                                    className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
-                                >
-                                    Mark Resolved
-                                </button>
-                            )}
+                            <button
+                                onClick={() => handleResolve(inc.incident_id)}
+                                disabled={resolvingId === inc.incident_id}
+                                className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+                            >
+                                {resolvingId === inc.incident_id ? 'Resolving...' : 'Mark Resolved'}
+                            </button>
                         </div>
                     ))}
                 </div>
