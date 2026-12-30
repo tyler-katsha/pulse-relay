@@ -185,6 +185,7 @@ class IncidentServiceTest {
                 .detectedAt(Instant.now())
                 .build();
 
+
         incidentService.recordIncident(am);
 
         verify(incidentMapper,times(1))

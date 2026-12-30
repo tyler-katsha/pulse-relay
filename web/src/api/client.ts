@@ -31,9 +31,9 @@ async function performTokenRefresh(): Promise<string> {
         throw new Error(`Refresh failed (${res.status})`);
     }
 
-    const data = normalizeTokens(await res.json());
+    const data: AuthTokenResponse = await res.json();
     authStorage.setTokens(data);
-    return data.accessToken;
+    return data.access_token;
 }
 
 function refreshAccessToken(): Promise<string> {
@@ -109,23 +109,20 @@ const goRequest = <T,>(path: string, options?: RequestInit) => request<T>(GO_API
 // --- Spring Boot Auth Endpoints (allowRefresh = false to prevent loops) ---
 export const authApi = {
     login: async (body: LoginRequest): Promise<AuthResponse> => {
-        const raw = await springRequest<AuthResponse & RawTokenPayload>(
+        const raw = await springRequest<AuthResponse>(
             '/api/auth/login',
             { method: 'POST', body: JSON.stringify(body) },
             false
         );
-        return normalizeTokens(raw);
+        return raw;
     },
 
     register: async (body: RegisterRequest): Promise<AuthResponse | { message: string }> => {
-        const raw = await springRequest<(AuthResponse & RawTokenPayload) | { message: string }>(
+        const raw = await springRequest<(AuthResponse) | { message: string }>(
             '/api/auth/register',
             { method: 'POST', body: JSON.stringify(body) },
             false
         );
-        if ('access_token' in raw || 'accessToken' in raw) {
-            return normalizeTokens(raw as AuthResponse & RawTokenPayload);
-        }
         return raw;
     },
 
@@ -141,12 +138,12 @@ export const authApi = {
         ),
 
     verifyAccount: async (token: string): Promise<AuthResponse | null> => {
-        const raw = await springRequest<(AuthResponse & RawTokenPayload) | null>(
+        const raw = await springRequest<(AuthResponse) | null>(
             `/api/auth/verify?token=${encodeURIComponent(token)}`,
             { method: 'GET' },
             false
         );
-        return raw ? normalizeTokens(raw) : null;
+        return raw;
     },
 
     resendVerification: (email: string) =>
@@ -217,21 +214,3 @@ export const relayApi = {
             body: JSON.stringify(config),
         }),
 };
-
-type RawTokenPayload = {
-    accessToken?: string;
-    refreshToken?: string;
-    familyId?: string;
-    access_token?: string;
-    refresh_token?: string;
-    family_id?: string;
-};
-
-function normalizeTokens<T extends RawTokenPayload>(raw: T): T & AuthTokenResponse {
-    return {
-        ...raw,
-        accessToken: raw.accessToken ?? raw.access_token ?? '',
-        refreshToken: raw.refreshToken ?? raw.refresh_token ?? '',
-        familyId: raw.familyId ?? raw.family_id ?? '',
-    };
-}

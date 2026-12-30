@@ -26,7 +26,7 @@ export function VerifyAccount() {
         authApi
             .verifyAccount(token)
             .then((res) => {
-                if (res && res.accessToken && res.refreshToken && res.familyId) {
+                if (res && res.access_token && res.refresh_token && res.family_id) {
                     applyAuthResponse(res);
                     navigate('/', { replace: true });
                 } else {

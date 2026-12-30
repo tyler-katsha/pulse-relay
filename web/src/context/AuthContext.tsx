@@ -42,13 +42,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         fallbackName?: string
     ) => {
         authStorage.setTokens({
-            accessToken: res.accessToken,
-            refreshToken: res.refreshToken,
-            familyId: res.familyId,
+            access_token: res.access_token,
+            refresh_token: res.refresh_token,
+            family_id: res.family_id,
         });
 
         const authUser: AuthUser = {
-            userId: res.userId ?? res.refreshToken.split('.')[0],
+            userId: res.userId ?? res.refresh_token.split('.')[0],
             email: res.email ?? fallbackEmail,
             fullName: res.fullName ?? fallbackName ?? (fallbackEmail ? fallbackEmail.split('@')[0] : 'User'),
             role: res.role ?? 'USER',
@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const register = async (data: RegisterRequest) => {
         const res = await authApi.register(data);
         // If backend returns tokens immediately, sign in; otherwise prompt for email verification
-        if (res && 'accessToken' in res && res.accessToken) {
+        if (res && 'access_token' in res && res.access_token) {
             applyAuthResponse(res, data.email, data.fullName);
             return { requiresVerification: false };
         }
@@ -94,9 +94,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             value={{
                 user,
                 tokens,
-                token: tokens?.accessToken ?? null,
-                familyId: tokens?.familyId ?? null,
-                isAuthenticated: Boolean(tokens?.accessToken),
+                token: tokens?.access_token ?? null,
+                familyId: tokens?.family_id ?? null,
+                isAuthenticated: Boolean(tokens?.access_token),
                 login,
                 register,
                 applyAuthResponse,

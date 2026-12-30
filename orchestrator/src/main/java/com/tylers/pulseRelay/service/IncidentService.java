@@ -29,8 +29,6 @@ public class IncidentService {
         }
 
         var saved = incidentRepository.save(incidentMapper.toIncident(alert));
-        log.info("Saved incident id={} incidentId={} endpointId={}",
-                saved.getId(), saved.getIncidentId(), saved.getEndpointId());
     }
 
 

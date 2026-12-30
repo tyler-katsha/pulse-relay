@@ -19,12 +19,12 @@ export const authStorage = {
     getFamilyId: () => readSafe(FAMILY_KEY),
 
     getTokens: (): AuthTokenResponse | null => {
-        const accessToken = readSafe(ACCESS_KEY);
-        const refreshToken = readSafe(REFRESH_KEY);
-        const familyId = readSafe(FAMILY_KEY);
+        const access_token = readSafe(ACCESS_KEY);
+        const refresh_token = readSafe(REFRESH_KEY);
+        const family_id = readSafe(FAMILY_KEY);
 
-        if (!accessToken || !refreshToken || !familyId) return null;
-        return { accessToken, refreshToken, familyId };
+        if (!access_token || !refresh_token || !family_id) return null;
+        return { access_token, refresh_token, family_id };
     },
 
     getUser: (): AuthUser | null => {
@@ -37,12 +37,12 @@ export const authStorage = {
     },
 
     setTokens: (tokens: AuthTokenResponse) => {
-        if (!tokens.accessToken || !tokens.refreshToken || !tokens.familyId) {
+        if (!tokens.access_token || !tokens.refresh_token || !tokens.family_id) {
             throw new Error('Invalid token response from server');
         }
-        localStorage.setItem(ACCESS_KEY, tokens.accessToken);
-        localStorage.setItem(REFRESH_KEY, tokens.refreshToken);
-        localStorage.setItem(FAMILY_KEY, tokens.familyId);
+        localStorage.setItem(ACCESS_KEY, tokens.access_token);
+        localStorage.setItem(REFRESH_KEY, tokens.refresh_token);
+        localStorage.setItem(FAMILY_KEY, tokens.family_id);
         listeners.forEach((fn) => fn(tokens));
     },
 

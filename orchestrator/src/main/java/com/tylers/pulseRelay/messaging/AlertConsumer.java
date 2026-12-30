@@ -20,7 +20,6 @@ public class AlertConsumer {
 
     @RabbitListener(queues = RabbitMQConfig.INCIDENTS_ALERTS_QUEUE)
     public void handleIncidentsAlerts(IncidentAlertMessage message) {
-        log.info("Received incident alert: {}", message);
         incidentService.recordIncident(message);
     }
 }
