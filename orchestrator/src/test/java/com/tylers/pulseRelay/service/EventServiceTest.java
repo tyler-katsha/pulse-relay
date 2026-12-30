@@ -195,7 +195,8 @@ class EventServiceTest {
     @Test
     void markAsFailedNotFound(){
 
-        when(eventLogRepository.findByEventId(eventID)).thenReturn(Optional.empty());
+        when(eventLogRepository.findByEventId(eventID))
+                .thenReturn(Optional.empty());
 
         eventService.markAsFailed(eventID);
 
@@ -209,11 +210,41 @@ class EventServiceTest {
     void getFailedEventsSuccessfully(){
 
         List<EventLog> failedEvents = new ArrayList<>(List.of(
-            EventLog.builder().tenantId(UUID.randomUUID()).status(EventStatus.FAILED).build(),
-            EventLog.builder().tenantId(UUID.randomUUID()).status(EventStatus.FAILED).build(),
-            EventLog.builder().tenantId(UUID.randomUUID()).status(EventStatus.FAILED).build(),
-            EventLog.builder().tenantId(UUID.randomUUID()).status(EventStatus.FAILED).build(),
-            EventLog.builder().tenantId(UUID.randomUUID()).status(EventStatus.FAILED).build()
+            EventLog.builder()
+                    .tenantId(UUID.randomUUID())
+                    .status(EventStatus.FAILED)
+                    .webhookEndpoint(WebhookEndpoint.builder()
+                            .publicId(UUID.randomUUID())
+                            .build())
+                    .build(),
+                EventLog.builder()
+                        .tenantId(UUID.randomUUID())
+                        .status(EventStatus.FAILED)
+                        .webhookEndpoint(WebhookEndpoint.builder()
+                                .publicId(UUID.randomUUID())
+                                .build())
+                        .build(),
+                EventLog.builder()
+                        .tenantId(UUID.randomUUID())
+                        .status(EventStatus.FAILED)
+                        .webhookEndpoint(WebhookEndpoint.builder()
+                                .publicId(UUID.randomUUID())
+                                .build())
+                        .build(),
+                EventLog.builder()
+                        .tenantId(UUID.randomUUID())
+                        .status(EventStatus.FAILED)
+                        .webhookEndpoint(WebhookEndpoint.builder()
+                                .publicId(UUID.randomUUID())
+                                .build())
+                        .build(),
+                EventLog.builder()
+                        .tenantId(UUID.randomUUID())
+                        .status(EventStatus.FAILED)
+                        .webhookEndpoint(WebhookEndpoint.builder()
+                                .publicId(UUID.randomUUID())
+                                .build())
+                        .build()
         ));
 
         when(eventLogRepository.findByTenantIdAndStatusOrderByCreatedAtDesc(tenantID,EventStatus.FAILED))

@@ -17,6 +17,7 @@ const (
     DeliveryCommandsQueue = "delivery.command.queue"
     IncidentQueue = "incidents.queue"
     IncidentsAlertsQueue = "incidents.alerts.queue"
+    IncidentsAlertsWSQueue = "incidents.alerts.ws.queue"
     TelemetryQueue = "telemetry.delivery.queue"
     DeliveryDLQ = "delivery.dlq"
 
@@ -76,7 +77,7 @@ func (r *RabbitMQ) DeclareTopology() error {
 
     if _, err := ch.QueueDeclare(EventsRetryQueue,true,false,false,false,amqp.Table{
         "x-dead-letter-exchange":    Exchange,
-        "x-dead-letter-routing-key": RoutingKeyEventRetry,
+        "x-dead-letter-routing-key": RoutingKeyEventIngested,
         }); err != nil {
         return fmt.Errorf("declare %s: %w", EventsRetryQueue, err)
     }
@@ -85,6 +86,7 @@ func (r *RabbitMQ) DeclareTopology() error {
         DeliveryDLQ,
         DeliveryCommandsQueue,
         IncidentsAlertsQueue,
+        IncidentsAlertsWSQueue,
         TelemetryQueue,
     }
 
@@ -103,6 +105,7 @@ func (r *RabbitMQ) DeclareTopology() error {
     	{EventsRetryQueue, RoutingKeyEventRetry, Exchange},
     	{DeliveryCommandsQueue, RoutingKeyDeliveryCommand, Exchange},
     	{IncidentsAlertsQueue, RoutingKeyIncidentAlert, Exchange},
+     {IncidentsAlertsWSQueue,RoutingKeyIncidentAlert,Exchange},
     	{TelemetryQueue, RoutingKeyDeliveryTelemetry, Exchange},
     	{DeliveryDLQ, RoutingKeyDeliveryDead, DLXExchange},
     }

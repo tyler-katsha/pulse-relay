@@ -13,4 +13,4 @@ services:
       - broker_storage:/var/lib/rabbitmq
 
 volumes:
- broker_storage: null
+  broker_storage: {}

@@ -102,9 +102,9 @@ class AuthenticationControllerTest {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON).content(requestBody))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").value(expectedValue.accessToken()))
-                .andExpect(jsonPath("$.familyId").value(expectedValue.familyId()))
-                .andExpect(jsonPath("$.refreshToken").value(expectedValue.refreshToken()));
+                .andExpect(jsonPath("$.access_token").value(expectedValue.accessToken()))
+                .andExpect(jsonPath("$.family_id").value(expectedValue.familyId()))
+                .andExpect(jsonPath("$.refresh_token").value(expectedValue.refreshToken()));
     }
 
     @DisplayName("Login 400 HTTP")
@@ -140,9 +140,9 @@ class AuthenticationControllerTest {
                         .content(requestBody)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").value(expectedValue.accessToken()))
-                .andExpect(jsonPath("$.familyId").value(expectedValue.familyId()))
-                .andExpect(jsonPath("$.refreshToken").value(expectedValue.refreshToken()));
+                .andExpect(jsonPath("$.access_token").value(expectedValue.accessToken()))
+                .andExpect(jsonPath("$.family_id").value(expectedValue.familyId()))
+                .andExpect(jsonPath("$.refresh_token").value(expectedValue.refreshToken()));
 
     }
 
@@ -161,7 +161,6 @@ class AuthenticationControllerTest {
     @Test
     void verifySuccessfully() throws Exception {
 
-        String email = "test123@gmail.com";
         String token = UUID.randomUUID().toString();
         AuthTokenResponse expectedValue = AuthTokenResponse.builder()
                 .familyId(UUID.randomUUID().toString())
@@ -169,16 +168,16 @@ class AuthenticationControllerTest {
                 .accessToken(UUID.randomUUID().toString())
                 .build();
 
-        when(userService.verify(email))
+        when(userService.verify(token))
                 .thenReturn(expectedValue);
 
         mockMvc.perform(get("/api/auth/verify")
                         .contentType(MediaType.APPLICATION_JSON)
                         .param("token",token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.accessToken").value(expectedValue.accessToken()))
-                .andExpect(jsonPath("$.familyId").value(expectedValue.familyId()))
-                .andExpect(jsonPath("$.refreshToken").value(expectedValue.refreshToken()));
+                .andExpect(jsonPath("$.access_token").value(expectedValue.accessToken()))
+                .andExpect(jsonPath("$.family_id").value(expectedValue.familyId()))
+                .andExpect(jsonPath("$.refresh_token").value(expectedValue.refreshToken()));
     }
 
     @DisplayName("Verify 400 HTTP")

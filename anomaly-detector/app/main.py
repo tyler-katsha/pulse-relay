@@ -29,9 +29,9 @@ logging.basicConfig(
 )
 
 RABBITMQ_URL = os.getenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
-TELEMETRY_QUEUE = os.getenv("TELEMETRY_QUEUE", "telemetry.queue")
-INCIDENT_EXCHANGE = os.getenv("INCIDENT_EXCHANGE", "pulserelay.events")
-INCIDENT_ROUTING_KEY = os.getenv("INCIDENT_ROUTING_KEY", "incident.detected")
+TELEMETRY_QUEUE = os.getenv("TELEMETRY_QUEUE", "telemetry.delivery.queue")
+INCIDENT_EXCHANGE = os.getenv("INCIDENT_EXCHANGE", "pulserelay.exchange")
+INCIDENT_ROUTING_KEY = os.getenv("INCIDENT_ROUTING_KEY", "incident.alert")
 PORT = int(os.getenv("PORT", "8000"))
 
 detector = AnomalyDetector()

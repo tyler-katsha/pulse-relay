@@ -9,7 +9,6 @@ import org.mapstruct.Mapping;
 public interface IncidentMapper {
 
     @Mapping(target = "id",ignore = true)
-    @Mapping(target = "resolved",constant = "false")
     Incident toIncident(IncidentAlertMessage message);
     IncidentAlertMessage toDto(Incident incident);
 }

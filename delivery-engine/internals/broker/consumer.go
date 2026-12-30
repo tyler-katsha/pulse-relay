@@ -83,7 +83,7 @@ func (c *Consumer) StartIncidentConsumer(ctx context.Context, hub worker.TenantB
 	}
 
 	deliveries, err := ch.Consume(
-		IncidentsAlertsQueue,
+		IncidentsAlertsWSQueue,
 		"pulserelay-incident-broadcaster",
 		false,
 		false,
@@ -93,7 +93,7 @@ func (c *Consumer) StartIncidentConsumer(ctx context.Context, hub worker.TenantB
 	)
 	if err != nil {
 		_ = ch.Close()
-		return fmt.Errorf("consume %s: %w", IncidentsAlertsQueue, err)
+		return fmt.Errorf("consume %s: %w", IncidentsAlertsWSQueue, err)
 	}
 
 	go func() {

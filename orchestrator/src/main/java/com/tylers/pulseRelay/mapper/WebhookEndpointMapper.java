@@ -6,5 +6,9 @@ import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface WebhookEndpointMapper {
-    WebhookEndpointResponse toDto(WebhookEndpoint webhookEndpoint);
+    default WebhookEndpointResponse toDto(WebhookEndpoint webhookEndpoint){
+        if(webhookEndpoint == null) return null;
+
+        return WebhookEndpointResponse.from(webhookEndpoint);
+    }
 }

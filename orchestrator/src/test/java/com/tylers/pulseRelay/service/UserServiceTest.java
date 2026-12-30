@@ -35,7 +35,6 @@ class UserServiceTest {
     private final Duration VERIFY_TTL = Duration.ofMinutes(15);
     private final String VERIFY_COOLDOWN_PREFIX = "auth:verify:cooldown:";
     private final Duration RESEND_COOLDOWN = Duration.ofSeconds(60);
-    private final String familyID = UUID.randomUUID().toString();
     private final String refreshToken = UUID.randomUUID().toString();
     private final String accessToken = UUID.randomUUID().toString();
     private final String verificationToken = UUID.randomUUID().toString();

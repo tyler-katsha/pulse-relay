@@ -22,7 +22,7 @@ public class RabbitMQConfig implements RabbitListenerConfigurer {
     public static final String DLX_EXCHANGE = "pulserelay.dlx";
 
     public static final String EVENTS_INGESTED_QUEUE = "events.ingested.queue";
-    public static final String DELIVERY_COMMANDS_QUEUE = "delivery.commands.queue";
+    public static final String DELIVERY_COMMANDS_QUEUE = "delivery.command.queue";
     public static final String INCIDENTS_ALERTS_QUEUE = "incidents.alerts.queue";
     public static final String DELIVERY_DLQ = "delivery.dlq";
 

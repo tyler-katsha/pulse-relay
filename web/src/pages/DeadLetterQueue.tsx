@@ -7,7 +7,7 @@ import type { EventLog } from '../types';
 export function DeadLetterQueue() {
     const [events, setEvents] = useState<EventLog[]>([]);
     const [selected, setSelected] = useState<EventLog | null>(null);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [replaying, setReplaying] = useState(false);
 
     const load = async () => {
@@ -21,7 +21,25 @@ export function DeadLetterQueue() {
     };
 
     useEffect(() => {
-        load();
+        let cancelled = false;
+
+        async function fetchDlq() {
+            try {
+                const data = await relayApi.getDlqEvents();
+                if (!cancelled) {
+                    setEvents(data);
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        fetchDlq();
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     const handleReplayOne = async (eventId: string) => {

@@ -3,12 +3,10 @@ package com.tylers.pulseRelay.service;
 import com.tylers.pulseRelay.dto.IncidentAlertMessage;
 import com.tylers.pulseRelay.exception.ResourceNotFoundException;
 import com.tylers.pulseRelay.mapper.IncidentMapper;
-import com.tylers.pulseRelay.mapper.IncidentMapperImpl;
 import com.tylers.pulseRelay.models.Incident;
 import com.tylers.pulseRelay.models.WebhookEndpoint;
 import com.tylers.pulseRelay.repository.IncidentRepository;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,7 +16,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
 import java.util.*;
-import java.util.random.RandomGeneratorFactory;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
