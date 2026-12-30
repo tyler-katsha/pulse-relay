@@ -1,3 +1,19 @@
+spring:
+  data:
+    redis:
+      url:
+      ssl:
+        enabled: false
+  mail:
+    username: test@example.com
+    password: test-password
 
 jwt:
-  secret: dGVzdC1zZWNyZXQta2V5LXRoYXQtaXMtYXQtbGVhc3QtMzItYnl0ZXMtbG9uZyE
+  secret:
+    key: dGVzdC1zZWNyZXQta2V5LXRoYXQtaXMtYXQtbGVhc3QtMzItYnl0ZXMtbG9uZyE=
+
+algorithm:
+  secret: DRBG
+
+app:
+  frontend-url: http://localhost:5173

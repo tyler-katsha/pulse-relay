@@ -14,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -33,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                     type = FilterType.ASSIGNABLE_TYPE,
                     classes = OncePerRequestFilter.class
             ))
+@ActiveProfiles("test")
 @DisplayName("Authentication Controller Web Mvc Testing")
 @AutoConfigureMockMvc(addFilters = false)
 class AuthenticationControllerTest {

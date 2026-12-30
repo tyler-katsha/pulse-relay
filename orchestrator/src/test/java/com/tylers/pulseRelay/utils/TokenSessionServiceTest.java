@@ -76,7 +76,7 @@ class TokenSessionServiceTest {
         String expectedRotatedToken = "rotated-secret";
 
         when(redisTemplate.execute(
-                ArgumentMatchers.<RedisScript<Object>>any(),
+                ArgumentMatchers.<RedisScript<String>>any(),
                 eq(Collections.singletonList(EXPECTED_KEY)),
                 eq(presentedToken),
                 anyString(),
@@ -87,7 +87,7 @@ class TokenSessionServiceTest {
 
         ArgumentCaptor<String> newSecretCaptor = ArgumentCaptor.captor();
         verify(redisTemplate, times(1)).execute(
-                ArgumentMatchers.<RedisScript<Object>>any(),
+                ArgumentMatchers.<RedisScript<String>>any(),
                 eq(Collections.singletonList(EXPECTED_KEY)),
                 eq(presentedToken),
                 newSecretCaptor.capture(),
@@ -105,12 +105,12 @@ class TokenSessionServiceTest {
         String presentedToken = UUID.randomUUID().toString();
 
         when(redisTemplate.execute(
-                ArgumentMatchers.<RedisScript<Object>>any(),
+                ArgumentMatchers.<RedisScript<String>>any(),
                 eq(Collections.singletonList(EXPECTED_KEY)),
                 eq(presentedToken),
                 anyString(),
                 eq(EXPECTED_TTL_SECONDS)
-        )).thenReturn(0L);
+        )).thenReturn("0");
 
         SecurityException ex = assertThrows(
                 SecurityException.class,
@@ -126,12 +126,12 @@ class TokenSessionServiceTest {
         String presentedToken = UUID.randomUUID().toString();
 
         when(redisTemplate.execute(
-                ArgumentMatchers.<RedisScript<Object>>any(),
+                ArgumentMatchers.<RedisScript<String>>any(),
                 eq(Collections.singletonList(EXPECTED_KEY)),
                 eq(presentedToken),
                 anyString(),
                 eq(EXPECTED_TTL_SECONDS)
-        )).thenReturn(-1L);
+        )).thenReturn("-1");
 
         SecurityException ex = assertThrows(
                 SecurityException.class,
@@ -147,7 +147,7 @@ class TokenSessionServiceTest {
         String presentedToken = UUID.randomUUID().toString();
 
         when(redisTemplate.execute(
-                ArgumentMatchers.<RedisScript<Object>>any(),
+                ArgumentMatchers.<RedisScript<String>>any(),
                 eq(Collections.singletonList(EXPECTED_KEY)),
                 eq(presentedToken),
                 anyString(),

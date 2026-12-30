@@ -2,13 +2,13 @@ local currentToken = redis.call('GET',KEYS[1])
 
 -- Session doesn't exist / expired
 if not currentToken then
-	return 0
+	return "0"
 end
 
 -- Refresh-token reuse detected
 if currentToken ~= ARGV[1] then
 	redis.call('DEL', KEYS[1])
-	return -1
+	return "-1"
 end
 
 -- Rotate the token atomically
