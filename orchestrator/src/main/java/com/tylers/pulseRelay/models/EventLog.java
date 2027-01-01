@@ -44,6 +44,7 @@ public class EventLog {
 
     @Column(name = "event_type",nullable = false)
     private String eventType;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb",nullable = false)
     private String payload;
@@ -51,14 +52,18 @@ public class EventLog {
     @Enumerated(EnumType.STRING)
     @Column(name= "status",nullable = false)
     private EventStatus status;
+
     @Column(name = "last_http_status",nullable = false)
     private Integer lastHttpStatus;
+
     @Column(name= "attempt_count",nullable = false)
     @Builder.Default
     private int attemptCount = 0;
+
     @CreationTimestamp
     @Column(name= "created_at",nullable = false)
     private Instant createdAt;
+
     @UpdateTimestamp
     @Column(name= "updated_at",nullable = false)
     private Instant updatedAt;

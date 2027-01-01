@@ -31,8 +31,10 @@ public class Incident {
 
     @Column(name = "anomaly_type",nullable = false)
     private String anomalyType;
+
     @Column(name = "severity",nullable = false)
     private String severity;
+
     @Column(name = "z_score",nullable = false)
     private double zScore;
 

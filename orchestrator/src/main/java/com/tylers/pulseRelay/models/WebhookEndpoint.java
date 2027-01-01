@@ -26,12 +26,16 @@ public class WebhookEndpoint {
 
     @Column(name = "public_id",unique = true,nullable = false,updatable = false)
     private UUID publicId;
+
     @Column(name= "tenant_id",unique = true,nullable = false,updatable = false)
     private UUID tenantId;
+
     @Column(name = "target_url",nullable = false)
     private String targetUrl;
+
     @Column(name = "signing_secret",nullable = false)
     private String signingSecret; // Used by go for HMAC-SHA256
+
     @Column(name = "active",nullable = false)
     private boolean isActive;
 
